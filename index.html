@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Señales - Lenguaje de Signos</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 1. Fondo principal de la app en tu nuevo tono naranja */
+    body, .app-container, .view {
+      background-color: #ee9f52 !important; 
+    }
+
+    /* 2. Cabeceras (arriba) y Navegación (abajo) en BLANCO en todas las pantallas */
+    .header, .camera-header, .bottom-nav {
+      background-color: #FFFFFF !important;
+    }
+
+    /* 3. Ajuste para que el texto y los iconos se vean bien sobre el fondo blanco */
+    .camera-header h2, .camera-header .back-btn {
+      color: #333333 !important; 
+    }
+    .bottom-nav .nav-item {
+      color: #555555; /* Color gris oscuro para los iconos del menú inferior */
+    }
+
+    /* Clases genéricas para mostrar imágenes de contenido (Abecedario y Colores) */
+    .image-content-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .image-content-img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    /* Mejora para los iconos transparentes */
+    .category-icon {
+      mix-blend-mode: multiply;
+      filter: grayscale(1) contrast(1.5) brightness(1.1); /* Suaviza el tablero de ajedrez y resalta el negro */
+      transition: transform 0.2s ease;
+    }
+
+    /* Quitar cualquier fondo blanco al pasar el ratón o pulsar */
+    .aprender-category, 
+    .aprender-category:hover, 
+    .aprender-category:active, 
+    .aprender-category:focus {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      -webkit-tap-highlight-color: transparent; /* Quita el destello azul/blanco en móviles */
+    }
+
+    .aprender-category:hover .category-icon {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    
+    <div id="home-view" class="view active">
+      <header class="header">
+        <div class="logo">
+          <img src="logo.png" alt="Señales Logo" class="logo-img" />
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="buttons-container">
+          <button class="action-btn purple-btn" onclick="navigate('camara')">
+            <div class="btn-icon-container">
+              <i data-lucide="camera" class="btn-icon"></i>
+            </div>
+            <div class="btn-content">
+              <h2>CAPTURAR VIDEO</h2>
+              <p>Traducir lenguaje de signos a texto</p>
+            </div>
+          </button>
+
+          <button class="action-btn white-btn" onclick="navigate('texto')">
+            <div class="btn-icon-container dual-icons">
+              <i data-lucide="keyboard" class="btn-icon"></i>
+              <i data-lucide="hand" class="btn-icon hand-icon"></i>
+            </div>
+            <div class="btn-content">
+              <h2>INTRODUCIR TEXTO</h2>
+              <p>Traducir texto a lenguaje de signos</p>
+            </div>
+          </button>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-biblioteca" onclick="navigate('biblioteca')">
+          <i data-lucide="book-open" class="nav-icon"></i>
+          <span>Biblioteca</span>
+        </button>
+
+        <div class="nav-item nav-item-center" id="nav-camara" onclick="navigate('camara')">
+          <div class="center-btn-wrapper">
+            <button class="center-camera-btn">
+              <i data-lucide="camera" class="center-icon"></i>
+            </button>
+          </div>
+          <span>Cámara</span>
+        </div>
+
+        <button class="nav-item" id="nav-aprender" onclick="navigate('aprender')">
+          <i data-lucide="users" class="nav-icon"></i>
+          <span>Aprender</span>
+        </button>
+      </nav>
+    </div> 
+
+    <div id="camera-view" class="view">
+      <header class="camera-header">
+        <div class="header-left">
+          <img src="logo.png" alt="Logo" class="mini-logo" />
+        </div>
+        <button class="back-btn" onclick="goHome()">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2>Capturar vídeo</h2>
+        <div style="width: 24px"></div>
+      </header>
+
+      <div class="camera-content">
+        <div class="video-wrapper">
+          <video id="camera-feed" autoplay playsinline></video>
+          <div id="recording-indicator" class="recording-indicator">
+            <div class="red-dot"></div> Grabando...
+          </div>
+        </div>
+        
+        <div class="record-section">
+          <button id="record-btn" class="record-btn" onclick="toggleRecording()"></button>
+        </div>
+
+        <div class="translation-wrapper">
+          <div class="translation-box">
+            <p class="translation-title">Traducción:</p>
+            <p class="translation-text" id="translation-text">Esperando al lenguaje de signos...</p>
+          </div>
+        </div>
+      </div>
+    </div> 
+
+    <div id="biblioteca-view" class="view">
+      <header class="camera-header">
+        <div class="header-left">
+          <img src="logo.png" alt="Logo" class="mini-logo" />
+        </div>
+        <button class="back-btn" onclick="goHome()">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2>Biblioteca</h2>
+        <div style="width: 24px"></div>
+      </header>
+
+      <div class="biblioteca-content">
+        <div class="phrase-list">
+          <button class="phrase-btn" onclick="openGifModal('BuenosDias.gif')">
+            <span>Buenos días</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+          <button class="phrase-btn" onclick="openGifModal('BuenasTardes.gif')">
+            <span>Buenas Tardes</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+          <button class="phrase-btn" onclick="openGifModal('BuenasNoches.gif')">
+            <span>Buenas Noches</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+          <button class="phrase-btn" onclick="openGifModal('MuchasGracias.gif')">
+            <span>Muchas Gracias</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+          <button class="phrase-btn" onclick="openGifModal('PorFavor.gif')">
+            <span>Por Favor</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+          <button class="phrase-btn" onclick="openGifModal('TepuedoAyudar.gif')">
+            <span>¿Te puedo ayudar?</span>
+            <div class="play-indicator">
+              <i data-lucide="play-circle"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" onclick="navigate('biblioteca')">
+          <i data-lucide="book-open" class="nav-icon"></i>
+          <span>Biblioteca</span>
+        </button>
+
+        <div class="nav-item nav-item-center" onclick="navigate('camara')">
+          <div class="center-btn-wrapper">
+            <button class="center-camera-btn">
+              <i data-lucide="camera" class="center-icon"></i>
+            </button>
+          </div>
+          <span>Cámara</span>
+        </div>
+
+        <button class="nav-item" onclick="navigate('aprender')">
+          <i data-lucide="users" class="nav-icon"></i>
+          <span>Aprender</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="text-view" class="view">
+      <header class="camera-header">
+        <div class="header-left">
+          <img src="logo.png" alt="Logo" class="mini-logo" />
+        </div>
+        <button class="back-btn" onclick="goHome()">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2>Introducir texto</h2>
+        <div style="width: 24px"></div>
+      </header>
+
+      <div class="text-content">
+        <div class="translation-wrapper">
+          <div class="translation-box input-box">
+            <textarea id="text-input" placeholder="Escribe aquí el texto a traducir..."></textarea>
+          </div>
+        </div>
+        
+        <div class="translate-section">
+          <button class="action-btn purple-btn translate-btn" onclick="translateText()">
+            <div class="btn-content" style="text-align: center;">
+              <h2 style="margin: 0; font-size: 16px;">TRADUCIR</h2>
+            </div>
+          </button>
+        </div>
+
+        <div id="video-result" class="video-result-container hidden">
+          <div class="video-wrapper simulated-video">
+            <div class="play-circle">
+              <i data-lucide="play" class="play-icon"></i>
+            </div>
+            <p class="status-overlay">Traduciendo a lengua de signos...</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-item" onclick="navigate('biblioteca')">
+          <i data-lucide="book-open" class="nav-icon"></i>
+          <span>Biblioteca</span>
+        </button>
+
+        <div class="nav-item nav-item-center" onclick="navigate('camara')">
+          <div class="center-btn-wrapper">
+            <button class="center-camera-btn">
+              <i data-lucide="camera" class="center-icon"></i>
+            </button>
+          </div>
+          <span>Cámara</span>
+        </div>
+
+        <button class="nav-item" onclick="navigate('aprender')">
+          <i data-lucide="users" class="nav-icon"></i>
+          <span>Aprender</span>
+        </button>
+      </nav>
+    </div> 
+
+    <div id="aprender-view" class="view">
+      <header class="camera-header">
+        <div class="header-left">
+          <img src="logo.png" alt="Logo" class="mini-logo" />
+        </div>
+        <button class="back-btn" onclick="goHome()">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2>Aprender</h2>
+        <div style="width: 24px"></div>
+      </header>
+
+      <div class="aprender-content">
+        <div class="aprender-grid">
+          <button class="aprender-category" onclick="openCategoryView('Abecedario')">
+            <img src="icon_abecedario.png" alt="Abecedario" class="category-icon" />
+            <span>Abecedario</span>
+          </button>
+          <button class="aprender-category" onclick="openCategoryView('Números')">
+            <img src="icon_numeros.png" alt="Números" class="category-icon" />
+            <span>Números</span>
+          </button>
+          <button class="aprender-category" onclick="openCategoryView('Colores')">
+            <img src="icon_colores.png" alt="Colores" class="category-icon" />
+            <span>Colores</span>
+          </button>
+          <button class="aprender-category" onclick="openCategoryView('Saludos')">
+            <img src="icon_saludos.png" alt="Saludos" class="category-icon" />
+            <span>Saludos</span>
+          </button>
+          <button class="aprender-category" onclick="openCategoryView('Verbos')">
+            <img src="icon_verbos.png" alt="Verbos" class="category-icon" />
+            <span>Verbos</span>
+          </button>
+          <button class="aprender-category" onclick="openCategoryView('Familia')">
+            <img src="icon_familia.png" alt="Familia" class="category-icon" />
+            <span>Familia</span>
+          </button>
+        </div>
+      </div>
+    </div> 
+
+    <div id="category-view" class="view">
+      <header class="camera-header">
+        <div class="header-left">
+          <img src="logo.png" alt="Logo" class="mini-logo" />
+        </div>
+        <button class="back-btn" onclick="navigate('aprender')">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2 id="category-title">Categoría</h2>
+        <div style="width: 24px"></div>
+      </header>
+
+      <div class="category-content" id="category-items-grid">
+        </div>
+    </div> 
+    
+    <div id="toast" class="toast">Acción seleccionada</div>
+
+    <!-- Modal para el GIF -->
+    <div id="gif-modal" class="modal">
+      <div class="modal-content">
+        <button class="close-modal" onclick="closeGifModal()">
+          <i data-lucide="x"></i>
+        </button>
+        <img id="gif-display" src="" alt="Sign Language GIF" />
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
